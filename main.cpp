@@ -63,6 +63,30 @@ public:
             cout << "-------------------" << endl;
         }
     }
+    void calculateWithdrawal(int amount)
+{
+    cout << "\n===== WITHDRAWAL DETAILS =====\n";
+
+    for(int i = 0; i < totalCassettes; i++)
+    {
+        int notesRequired = amount / cassettes[i].denomination;
+
+        if(notesRequired > cassettes[i].availableNotes)
+        {
+            notesRequired = cassettes[i].availableNotes;
+        }
+
+        if(notesRequired > 0)
+        {
+            cout << "Rs. " << cassettes[i].denomination
+                 << " x " << notesRequired << endl;
+
+            amount = amount - (notesRequired * cassettes[i].denomination);
+        }
+    }
+
+    cout << "Remaining Amount: Rs. " << amount << endl;
+}
 
     ~ATM()
     {
@@ -78,6 +102,13 @@ int main()
     myATM.initializeCassettes();
 
     myATM.displayCash();
+
+    int amount;
+
+    cout << "\nEnter withdrawal amount: ";
+    cin >> amount;
+
+    myATM.calculateWithdrawal(amount);
 
     return 0;
 }
