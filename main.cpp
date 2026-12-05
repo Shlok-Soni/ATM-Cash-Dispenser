@@ -1,4 +1,5 @@
 #include <iostream>
+#include <stdexcept>
 using namespace std;
 
 class Cassette
@@ -94,6 +95,93 @@ public:
 
         cout << "\nATM Memory Released!" << endl;
     }
+    int getTotalCash()
+{
+    int total = 0;
+
+    for(int i = 0; i < totalCassettes; i++)
+    {
+        total += cassettes[i].denomination *
+                 cassettes[i].availableNotes;
+    }
+
+    return total;
+}
+void withdraw(int amount)
+{
+    if(amount <= 0)
+    {
+        throw invalid_argument("Invalid withdrawal amount!");
+    }
+
+    if(amount % 10 != 0)
+    {
+        throw invalid_argument("Amount must be a multiple of 10!");
+    }
+
+    if(amount > getTotalCash())
+    {
+        throw runtime_error("Insufficient ATM balance!");
+    }
+
+    cout << "\nProcessing withdrawal...\n";
+}
+void processWithdrawal(int amount)
+{
+    int* notesToDispense = new int[totalCassettes];
+
+    int remainingAmount = amount;
+
+    for(int i = 0; i < totalCassettes; i++)
+    {
+        notesToDispense[i] = 0;
+
+        int required = remainingAmount /
+                       cassettes[i].denomination;
+
+        if(required > cassettes[i].availableNotes)
+        {
+            required = cassettes[i].availableNotes;
+        }
+
+        notesToDispense[i] = required;
+
+        remainingAmount -= required *
+                           cassettes[i].denomination;
+    }
+
+    if(remainingAmount != 0)
+    {
+        delete[] notesToDispense;
+
+        throw runtime_error(
+            "Exact amount cannot be dispensed!"
+        );
+    }
+
+    cout << "\n===== CASH DISPENSED =====\n";
+
+    for(int i = 0; i < totalCassettes; i++)
+    {
+        if(notesToDispense[i] > 0)
+        {
+            cout << "Rs. " << cassettes[i].denomination
+                 << " x " << notesToDispense[i] << endl;
+
+            cassettes[i].availableNotes -= notesToDispense[i];
+        }
+    }
+
+    delete[] notesToDispense;
+
+    cout << "\nWithdrawal Successful!\n";
+}
+void withdrawMoney(int amount)
+{
+    withdraw(amount);
+
+    processWithdrawal(amount);
+}
 };
 int main()
 {
@@ -101,14 +189,21 @@ int main()
 
     myATM.initializeCassettes();
 
-    myATM.displayCash();
-
     int amount;
 
-    cout << "\nEnter withdrawal amount: ";
+    cout << "Enter withdrawal amount: ";
     cin >> amount;
 
-    myATM.calculateWithdrawal(amount);
+    try
+    {
+        myATM.withdrawMoney(amount);
+    }
+    catch(exception& e)
+    {
+        cout << "\nERROR: " << e.what() << endl;
+    }
+
+    myATM.displayCash();
 
     return 0;
 }
