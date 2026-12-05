@@ -182,6 +182,55 @@ void withdrawMoney(int amount)
 
     processWithdrawal(amount);
 }
+void depositMoney()
+{
+    cout << "\n===== CASH DEPOSIT =====\n";
+
+    for(int i = 0; i < totalCassettes; i++)
+    {
+        int notes;
+
+        cout << "Enter number of Rs. "
+             << cassettes[i].denomination
+             << " notes to deposit: ";
+
+        cin >> notes;
+
+        if(notes < 0)
+        {
+            throw invalid_argument("Invalid number of notes!");
+        }
+
+        cassettes[i].availableNotes += notes;
+    }
+
+    cout << "\nCash deposited successfully!\n";
+}
+void cashStatusReport()
+{
+    cout << "\n========== ATM CASH REPORT ==========\n";
+
+    cout << "Denomination\tAvailable Notes\tTotal\n";
+
+    for(int i = 0; i < totalCassettes; i++)
+    {
+        int total = cassettes[i].denomination *
+                    cassettes[i].availableNotes;
+
+        cout << "Rs. " << cassettes[i].denomination
+             << "\t\t"
+             << cassettes[i].availableNotes
+             << "\t\t"
+             << total << endl;
+    }
+
+    cout << "-------------------------------------\n";
+
+    cout << "Total ATM Balance: Rs. "
+         << getTotalCash() << endl;
+
+    cout << "=====================================\n";
+}
 };
 int main()
 {
@@ -189,21 +238,62 @@ int main()
 
     myATM.initializeCassettes();
 
-    int amount;
+    int choice;
 
-    cout << "Enter withdrawal amount: ";
-    cin >> amount;
-
-    try
+    do
     {
-        myATM.withdrawMoney(amount);
-    }
-    catch(exception& e)
-    {
-        cout << "\nERROR: " << e.what() << endl;
-    }
+        cout << "\n======= ATM CASH DISPENSER =======\n";
 
-    myATM.displayCash();
+        cout << "1. Display Available Cash\n";
+        cout << "2. Withdraw Money\n";
+        cout << "3. Deposit Money\n";
+        cout << "4. Cash Status Report\n";
+        cout << "5. Exit\n";
+
+        cout << "\nEnter your choice: ";
+        cin >> choice;
+
+        try
+        {
+            switch(choice)
+            {
+                case 1:
+                    myATM.displayCash();
+                    break;
+
+                case 2:
+                {
+                    int amount;
+
+                    cout << "Enter withdrawal amount: ";
+                    cin >> amount;
+
+                    myATM.withdrawMoney(amount);
+                    break;
+                }
+
+                case 3:
+                    myATM.depositMoney();
+                    break;
+
+                case 4:
+                    myATM.cashStatusReport();
+                    break;
+
+                case 5:
+                    cout << "Thank you for using our ATM!\n";
+                    break;
+
+                default:
+                    cout << "Invalid choice!\n";
+            }
+        }
+        catch(exception& e)
+        {
+            cout << "\nERROR: " << e.what() << endl;
+        }
+
+    } while(choice != 5);
 
     return 0;
 }
