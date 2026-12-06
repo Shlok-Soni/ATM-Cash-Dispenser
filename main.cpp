@@ -184,27 +184,48 @@ void withdrawMoney(int amount)
 }
 void depositMoney()
 {
+    int* depositNotes = new int[totalCassettes];
+
     cout << "\n===== CASH DEPOSIT =====\n";
 
-    for(int i = 0; i < totalCassettes; i++)
+    try
     {
-        int notes;
-
-        cout << "Enter number of Rs. "
-             << cassettes[i].denomination
-             << " notes to deposit: ";
-
-        cin >> notes;
-
-        if(notes < 0)
+        for(int i = 0; i < totalCassettes; i++)
         {
-            throw invalid_argument("Invalid number of notes!");
+            cout << "Enter number of Rs. "
+                 << cassettes[i].denomination
+                 << " notes: ";
+
+            cin >> depositNotes[i];
+
+            if(cin.fail())
+            {
+                cin.clear();
+                cin.ignore(1000, '\n');
+
+                throw invalid_argument("Enter numbers only!");
+            }
+
+            if(depositNotes[i] < 0)
+            {
+                throw invalid_argument("Negative notes not allowed!");
+            }
         }
 
-        cassettes[i].availableNotes += notes;
+        for(int i = 0; i < totalCassettes; i++)
+        {
+            cassettes[i].availableNotes += depositNotes[i];
+        }
+
+        cout << "\nDeposit Successful!\n";
+    }
+    catch(...)
+    {
+        delete[] depositNotes;
+        throw;
     }
 
-    cout << "\nCash deposited successfully!\n";
+    delete[] depositNotes;
 }
 void cashStatusReport()
 {
@@ -252,6 +273,14 @@ int main()
 
         cout << "\nEnter your choice: ";
         cin >> choice;
+        if(cin.fail())
+{
+    cin.clear();
+    cin.ignore(1000, '\n');
+
+    cout << "Invalid input!\n";
+    continue;
+}
 
         try
         {
@@ -262,15 +291,23 @@ int main()
                     break;
 
                 case 2:
-                {
-                    int amount;
+{
+    int amount;
 
-                    cout << "Enter withdrawal amount: ";
-                    cin >> amount;
+    cout << "Enter withdrawal amount: ";
+    cin >> amount;
 
-                    myATM.withdrawMoney(amount);
-                    break;
-                }
+    if(cin.fail())
+    {
+        cin.clear();
+        cin.ignore(1000, '\n');
+
+        throw invalid_argument("Enter numbers only!");
+    }
+
+    myATM.withdrawMoney(amount);
+    break;
+}
 
                 case 3:
                     myATM.depositMoney();
